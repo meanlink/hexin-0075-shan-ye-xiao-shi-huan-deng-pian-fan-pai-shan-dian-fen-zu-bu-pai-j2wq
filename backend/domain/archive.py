@@ -11,6 +11,11 @@ def sign(conn, scan, body: ArchiveIn, actor):
     ).fetchone()
     if latest is None or latest["code"]!=body.proof_code or latest["verdict"]!="pass":
         raise DomainError(409,"The latest same-frame proof must pass both reference and flash checks")
+    if latest["generation"]!=scan["map_generation"]:
+        carry=conn.execute("SELECT 1 FROM proof_carries WHERE proof_code=%s AND scan_id=%s AND to_generation=%s",
+                           (latest["code"],scan["id"],scan["map_generation"])).fetchone()
+        if carry is None:
+            raise DomainError(409,"The latest proof belongs to a superseded map and was not carried over")
     if latest["recorder"]==actor:
         raise DomainError(409,"The proof recorder cannot also sign the archive card")
     conn.execute("INSERT INTO archive_retake_cards(scan_id,proof_code,signed_by,archive_label) VALUES (%s,%s,%s,%s)",

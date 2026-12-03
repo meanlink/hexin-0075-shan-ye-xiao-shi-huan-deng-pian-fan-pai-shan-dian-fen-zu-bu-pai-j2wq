@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends
 
 from core.access import allow
 from core.db import transaction
-from domain import archive, intake, proofs, scans
-from domain.contracts import ArchiveIn, ProofIn, ScanIn
+from domain import archive, intake, proofs, scans, supplements
+from domain.contracts import ArchiveIn, ProofIn, ScanIn, SupplementIn
 
 router=APIRouter(prefix="/contact-scans",tags=["Flash clustering and local retake proof"])
 
@@ -18,6 +18,12 @@ def submit(body: ScanIn,user=Depends(allow("operator"))):
 def detail(item: int,_=Depends(allow())):
     with transaction() as conn:
         return scans.detail(conn,item)
+
+
+@router.post("/{item}/supplements",status_code=202)
+def supplement(item: int,body: SupplementIn,user=Depends(allow("operator"))):
+    with transaction() as conn:
+        return supplements.record(conn,scans.scan(conn,item,lock=True),body,user["id"])
 
 
 @router.post("/{item}/proofs",status_code=201)

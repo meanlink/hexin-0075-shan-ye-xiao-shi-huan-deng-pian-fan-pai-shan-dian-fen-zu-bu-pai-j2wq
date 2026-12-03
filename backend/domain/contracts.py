@@ -19,6 +19,11 @@ class ScanIn(BaseModel):
     points: list[PointIn]=Field(min_length=10,max_length=80)
 
 
+class SupplementIn(BaseModel):
+    code: Code
+    points: list[PointIn]=Field(min_length=1,max_length=20)
+
+
 class ProofIn(BaseModel):
     code: Code
     frame_code: Code
